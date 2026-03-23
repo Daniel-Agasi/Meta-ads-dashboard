@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — MetaAds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050a;--surface:#0c0c18;--s2:#111120;--s3:#18182c;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --accent:#5b5bd6;--accent-glow:rgba(91,91,214,0.3);
+  --accent2:#f06292;--green:#34d399;--orange:#fb923c;--amber:#f59e0b;
+  --text:#f0f0ff;--text2:#8888aa;--text3:#44445a;
+  --r:14px;--r-sm:9px;
+  --s-req:#f59e0b;--s-rev:#3b82f6;--s-set:#8b5cf6;
+  --s-on:#10b981;--s-rep:#fb923c;--s-del:#5b5bd6;
+}
+html,body{min-height:100vh;background:var(--bg);font-family:'Satoshi',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Clash Display',sans-serif}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity 0.4s}
+#loader .logo{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;letter-spacing:-1px}
+#loader .logo span{color:var(--accent)}
+.spin{width:22px;height:22px;border:2px solid var(--s3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#5b5bd6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 14px rgba(91,91,214,0.4)}
+.sb-wordmark{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.5px}
+.sb-wordmark span{color:var(--accent)}
+.sb-role{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);padding:12px 10px 6px;font-family:'Clash Display',sans-serif;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;transition:all 0.15s;border:none;background:none;width:100%;text-align:left;text-decoration:none}
+.nav-item:hover{background:var(--s2);color:var(--text)}.nav-item.active{background:rgba(91,91,214,0.15);color:var(--accent)}
+.nav-item .ni{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.sb-foot{padding:14px 10px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-weight:700;font-size:13px;color:white;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.sb-uemail{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+
+.main{flex:1;margin-left:230px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Clash Display',sans-serif;font-size:19px;font-weight:700}
+.page-body{flex:1;padding:28px}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--r-sm);font-family:'Satoshi',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;border:none;transition:all 0.18s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#5b5bd6,#7c3aed);color:white;box-shadow:0 4px 14px rgba(91,91,214,0.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,91,214,0.5)}
+.btn-ghost{background:var(--s2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--s3);color:var(--text)}
+.btn-green{background:rgba(52,211,153,0.15);color:var(--green);border:1px solid rgba(52,211,153,0.25)}
+.btn-green:hover{background:rgba(52,211,153,0.25)}
+.btn-red{background:rgba(240,98,146,0.12);color:var(--accent2);border:1px solid rgba(240,98,146,0.25)}
+.btn-red:hover{background:rgba(240,98,146,0.22)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.mtab{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all 0.15s}
+.mtab:hover{border-color:var(--accent);color:var(--text)}.mtab.active{background:var(--accent);border-color:var(--accent);color:white}
+
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 16px;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.s-req::before{background:var(--s-req)}.s-rev::before{background:var(--s-rev)}.s-set::before{background:var(--s-set)}.s-on::before{background:var(--s-on)}.s-rep::before{background:var(--s-rep)}.s-del::before{background:var(--s-del)}
+.scard-val{font-family:'Clash Display',sans-serif;font-size:32px;font-weight:700;color:var(--text);line-height:1}
+.scard-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.card-title{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--s2)}
+th{padding:10px 15px;text-align:left;font-family:'Clash Display',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:13px 15px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-requested{background:rgba(245,158,11,0.12);color:var(--s-req)}.b-requested::before{background:var(--s-req)}
+.b-review{background:rgba(59,130,246,0.12);color:var(--s-rev)}.b-review::before{background:var(--s-rev)}
+.b-setup{background:rgba(139,92,246,0.12);color:var(--s-set)}.b-setup::before{background:var(--s-set)}
+.b-ongoing{background:rgba(16,185,129,0.12);color:var(--s-on)}.b-ongoing::before{background:var(--s-on)}
+.b-reporting{background:rgba(251,146,60,0.12);color:var(--s-rep)}.b-reporting::before{background:var(--s-rep)}
+.b-delivered{background:rgba(91,91,214,0.12);color:var(--s-del)}.b-delivered::before{background:var(--s-del)}
+
+.empty{text-align:center;padding:56px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:14px;opacity:0.4}.empty h3{font-family:'Clash Display',sans-serif;font-size:16px;color:var(--text2);margin-bottom:6px}.empty p{font-size:13px}
+
+.fgroup{margin-bottom:16px}
+.flabel{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:7px;letter-spacing:0.5px;text-transform:uppercase}
+.finput,.fselect,.ftextarea{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:'Satoshi',sans-serif;font-size:14px;padding:11px 14px;outline:none;transition:all 0.18s;-webkit-appearance:none}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--accent);background:rgba(91,91,214,0.05);box-shadow:0 0 0 3px var(--accent-glow)}
+.finput::placeholder,.ftextarea::placeholder{color:var(--text3)}
+.ftextarea{resize:vertical;min-height:80px}
+.fselect{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238888aa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;cursor:pointer}
+.fselect option{background:var(--s2)}
+
+/* progress steps */
+.prog-wrap{display:flex;gap:4px;margin:8px 0 4px}
+.prog-step{height:4px;flex:1;border-radius:2px;background:var(--s3);transition:background 0.25s}
+
+/* filter bar */
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.search-input{background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 14px;font-family:'Satoshi',sans-serif;font-size:13.5px;color:var(--text);outline:none;min-width:200px;transition:all 0.18s}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--text3)}
+
+/* upload area */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r-sm);padding:28px;text-align:center;cursor:pointer;transition:all 0.18s}
+.upload-zone:hover{border-color:var(--accent);background:rgba(91,91,214,0.04)}
+.upload-zone input{display:none}
+.file-preview{background:var(--s2);border-radius:var(--r-sm);padding:10px 14px;font-size:13px;color:var(--text2);margin-top:10px;display:none}
+
+/* approval badge */
+.ab{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:500}
+.ab-ok{background:rgba(52,211,153,0.12);color:var(--green)}.ab-pend{background:rgba(245,158,11,0.12);color:var(--amber)}
+
+/* modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;transform:translateY(14px);transition:transform 0.2s;box-shadow:0 32px 64px rgba(0,0,0,0.6)}
+.overlay.open .modal{transform:translateY(0)}
+.modal-head{padding:20px 22px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700}
+.modal-x{width:28px;height:28px;border-radius:50%;background:var(--s2);border:none;color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.modal-x:hover{background:var(--s3);color:var(--text)}
+.modal-body{padding:0 22px 22px}
+.modal-foot{padding:14px 22px 22px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border);margin-top:16px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}
+.meta-key{font-size:10.5px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin-bottom:3px}
+.meta-val{color:var(--text);font-weight:500}
+
+.toasts{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--s3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:11px 15px;font-size:13.5px;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;min-width:260px;animation:slideIn 0.25s ease}
+.toast.ok{border-left:3px solid var(--green)}.toast.err{border-left:3px solid var(--accent2)}.toast.info{border-left:3px solid var(--accent)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.sidebar{transform:translateX(-100%)}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="logo">Meta<span>Ads</span></div><div class="spin"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-icon">⚡</div>
+      <div><div class="sb-wordmark">Meta<span>Ads</span></div><div class="sb-role">Admin Panel</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-section">Dashboard</div>
+      <button class="nav-item active" onclick="showSec('overview',this)"><span class="ni">🏠</span>Overview</button>
+      <button class="nav-item" onclick="showSec('campaigns',this)"><span class="ni">📋</span>Semua Campaign</button>
+      <div class="nav-section">Manajemen</div>
+      <button class="nav-item" onclick="showSec('clients',this)"><span class="ni">👥</span>Klien</button>
+      <button class="nav-item" onclick="showSec('reports',this)"><span class="ni">📊</span>Upload Report</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">A</div>
+        <div><div class="sb-uname" id="sb-name">Admin</div><div class="sb-uemail" id="sb-email"></div></div>
+      </div>
+      <button class="nav-item" onclick="doLogout()"><span class="ni">↩</span>Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Overview</div>
+      <div style="font-size:12px;color:var(--text3)" id="topbar-sub"></div>
+    </header>
+    <main class="page-body">
+
+      <!-- overview -->
+      <section id="sec-overview">
+        <div class="mtabs" id="mt-overview"></div>
+        <div class="stats">
+          <div class="scard s-req"><div class="scard-val" id="ov-req">0</div><div class="scard-lbl">Requested</div></div>
+          <div class="scard s-rev"><div class="scard-val" id="ov-rev">0</div><div class="scard-lbl">In Review</div></div>
+          <div class="scard s-set"><div class="scard-val" id="ov-set">0</div><div class="scard-lbl">Setup Meta</div></div>
+          <div class="scard s-on"><div class="scard-val" id="ov-on">0</div><div class="scard-lbl">On Going</div></div>
+          <div class="scard s-rep"><div class="scard-val" id="ov-rep">0</div><div class="scard-lbl">Reporting</div></div>
+          <div class="scard s-del"><div class="scard-val" id="ov-del">0</div><div class="scard-lbl">Delivered</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Request Terbaru</div><button class="btn btn-ghost btn-sm" onclick="showSec('campaigns',document.querySelectorAll('.nav-item')[1])">Lihat semua →</button></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Brand</th><th>Campaign</th><th>Requestor</th><th>Tipe</th><th>Periode</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tb-overview"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- all campaigns -->
+      <section id="sec-campaigns" style="display:none">
+        <div class="mtabs" id="mt-campaigns"></div>
+        <div class="filter-bar">
+          <input class="search-input" id="search" placeholder="🔍  Cari brand, campaign..." oninput="filterCamps()"/>
+          <select class="fselect" id="filter-status" onchange="filterCamps()" style="width:auto;min-width:155px">
+            <option value="">Semua Status</option>
+            <option value="requested">Requested</option>
+            <option value="review">In Review</option>
+            <option value="setup">Setup di Meta</option>
+            <option value="ongoing">On Going</option>
+            <option value="reporting">Reporting Phase</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Brand</th><th>Campaign</th><th>Requestor</th><th>Tipe</th><th>Periode</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tb-campaigns"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- clients -->
+      <section id="sec-clients" style="display:none">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Manajemen Klien</div><div id="client-count" style="font-size:12px;color:var(--text3)"></div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Nama</th><th>Brand</th><th>Email</th><th>Status</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+            <tbody id="tb-clients"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- reports upload -->
+      <section id="sec-reports" style="display:none">
+        <div class="mtabs" id="mt-reports"></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Upload & Kelola Laporan</div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Brand</th><th>Campaign</th><th>Periode</th><th>Status</th><th>Report</th><th>Aksi</th></tr></thead>
+            <tbody id="tb-reports"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal: Edit Status -->
+<div class="overlay" id="ov-edit">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Update Campaign</div>
+      <button class="modal-x" onclick="closeMod('ov-edit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id"/>
+      <div style="background:var(--s2);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:18px">
+        <div style="font-size:16px;font-family:'Clash Display',sans-serif;font-weight:700;color:var(--text)" id="edit-camp-name"></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px" id="edit-brand-name"></div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Status</label>
+        <select class="fselect" id="edit-status" onchange="updateProgBar(this.value)">
+          <option value="requested">Requested</option>
+          <option value="review">In Review</option>
+          <option value="setup">Setup di Meta</option>
+          <option value="ongoing">On Going</option>
+          <option value="reporting">Reporting Phase</option>
+          <option value="delivered">Delivered</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Catatan untuk Klien</label>
+        <textarea class="ftextarea" id="edit-notes" placeholder="Update singkat ke klien..."></textarea>
+      </div>
+      <div>
+        <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin-bottom:6px">Progress</div>
+        <div class="prog-wrap" id="prog-bar"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <span style="font-size:10px;color:var(--text3)">Requested</span>
+          <span style="font-size:10px;color:var(--text3)">Delivered</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMod('ov-edit')">Batal</button>
+      <button class="btn btn-primary" onclick="saveStatus()">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload Report -->
+<div class="overlay" id="ov-upload">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <div class="modal-title">Upload Laporan</div>
+      <button class="modal-x" onclick="closeMod('ov-upload')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="up-id"/>
+      <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px" id="up-name"></div>
+      <div class="fgroup">
+        <label class="flabel">File Laporan</label>
+        <div class="upload-zone" onclick="document.getElementById('up-file').click()">
+          <input type="file" id="up-file" accept=".pdf,.xlsx,.xls" onchange="onFile(this)"/>
+          <div style="font-size:36px;margin-bottom:8px">📎</div>
+          <div style="font-size:14px;color:var(--text2)">Klik untuk pilih file</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">PDF, XLSX, XLS · maks 20MB</div>
+        </div>
+        <div class="file-preview" id="file-prev"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMod('ov-upload')">Batal</button>
+      <button class="btn btn-primary" id="btn-upload" onclick="uploadReport()">Upload & Deliver</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ── CONFIG ──
+const SUPA_URL = 'https://asdjofyqmizrrintjwdz.supabase.co';
+const SUPA_KEY = 'sb_publishable_dgvHgVJAby0TnshykhXO1Q_NxsCllBO';
+// ────────────
+const {createClient}=supabase;
+const sb=createClient(SUPA_URL,SUPA_KEY);
+
+let ME,PROFILE,ALL=[],CLIENTS=[],CUR_MONTH=curMonth(),selectedFile=null;
+const STATUS_ORDER=['requested','review','setup','ongoing','reporting','delivered'];
+const STATUS_LABEL={requested:'Requested',review:'In Review',setup:'Setup di Meta',ongoing:'On Going',reporting:'Reporting Phase',delivered:'Delivered'};
+const CREATIVE_LABEL={existing_ig:'Existing IG',static:'Static',carousel:'Carousel',video:'Video'};
+const STATUS_COLORS={'requested':'var(--s-req)','review':'var(--s-rev)','setup':'var(--s-set)','ongoing':'var(--s-on)','reporting':'var(--s-rep)','delivered':'var(--s-del)'};
+
+async function init(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){location.href='../index.html';return}
+  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(!p||p.role!=='admin'){location.href='../index.html';return}
+  ME=user;PROFILE=p;
+  document.getElementById('sb-av').textContent=(p.full_name||'A')[0].toUpperCase();
+  document.getElementById('sb-name').textContent=p.full_name||'Admin';
+  document.getElementById('sb-email').textContent=p.email||'';
+  await Promise.all([loadCamps(),loadClients()]);
+  fadeOut('loader');
+}
+
+async function loadCamps(){
+  const {data}=await sb.from('campaigns').select('*,profiles(full_name,email)').order('created_at',{ascending:false});
+  ALL=data||[];
+  buildTabs(ALL,'mt-overview',k=>{CUR_MONTH=k;renderOverview(k)});
+  buildTabs(ALL,'mt-campaigns',k=>{CUR_MONTH=k;filterCamps()});
+  buildTabs(ALL,'mt-reports',k=>renderReports(k));
+}
+
+async function loadClients(){
+  const {data}=await sb.from('profiles').select('*').eq('role','client').order('created_at',{ascending:false});
+  CLIENTS=data||[];renderClients();
+}
+
+function getMonthData(mk){
+  const [y,m]=mk.split('-').map(Number);
+  return ALL.filter(c=>{if(!c.period_start)return false;const d=new Date(c.period_start);return d.getFullYear()===y&&d.getMonth()+1===m});
+}
+
+function renderOverview(mk){
+  const data=getMonthData(mk);
+  STATUS_ORDER.forEach(s=>{const el=document.getElementById('ov-'+s.slice(0,3+(s==='requested'?4:s==='review'?3:s==='setup'?1:s==='ongoing'?2:s==='reporting'?3:2)));if(el)el.textContent=data.filter(c=>c.status===s).length});
+  document.getElementById('ov-req').textContent=data.filter(c=>c.status==='requested').length;
+  document.getElementById('ov-rev').textContent=data.filter(c=>c.status==='review').length;
+  document.getElementById('ov-set').textContent=data.filter(c=>c.status==='setup').length;
+  document.getElementById('ov-on').textContent=data.filter(c=>c.status==='ongoing').length;
+  document.getElementById('ov-rep').textContent=data.filter(c=>c.status==='reporting').length;
+  document.getElementById('ov-del').textContent=data.filter(c=>c.status==='delivered').length;
+  renderCampTable('tb-overview',data.slice(0,8));
+}
+
+function filterCamps(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase();
+  const st=document.getElementById('filter-status')?.value||'';
+  let data=getMonthData(CUR_MONTH);
+  if(q)data=data.filter(c=>c.brand_name.toLowerCase().includes(q)||c.campaign_name.toLowerCase().includes(q)||(c.requestor_name||'').toLowerCase().includes(q));
+  if(st)data=data.filter(c=>c.status===st);
+  renderCampTable('tb-campaigns',data);
+}
+
+function renderCampTable(tbId,data){
+  const tb=document.getElementById(tbId);
+  if(!data.length){tb.innerHTML=emptyRow(7,'📭','Tidak ada campaign','');return}
+  tb.innerHTML=data.map(c=>`<tr>
+    <td><strong style="color:var(--text)">${esc(c.brand_name)}</strong></td>
+    <td>${esc(c.campaign_name)}</td>
+    <td style="font-size:12px;color:var(--text3)">${esc(c.requestor_name||'—')}</td>
+    <td><span style="font-size:11px;background:var(--s2);padding:3px 8px;border-radius:6px;color:var(--text2)">${CREATIVE_LABEL[c.creative_type]||c.creative_type}</span></td>
+    <td style="font-size:12px">${fmtDate(c.period_start)} — ${fmtDate(c.period_end)}</td>
+    <td>${badge(c.status)}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="openEdit('${c.id}')">Edit Status</button></td>
+  </tr>`).join('');
+}
+
+function renderClients(){
+  const tb=document.getElementById('tb-clients');
+  document.getElementById('client-count').textContent=`${CLIENTS.length} klien terdaftar`;
+  if(!CLIENTS.length){tb.innerHTML=emptyRow(6,'👥','Belum ada klien','');return}
+  tb.innerHTML=CLIENTS.map(c=>`<tr>
+    <td><strong style="color:var(--text)">${esc(c.full_name)}</strong></td>
+    <td>${esc(c.brand_name||'—')}</td>
+    <td style="font-size:12.5px">${esc(c.email)}</td>
+    <td><span class="ab ${c.is_approved?'ab-ok':'ab-pend'}">${c.is_approved?'✓ Aktif':'⏳ Pending'}</span></td>
+    <td style="font-size:12px;color:var(--text3)">${fmtDate(c.created_at)}</td>
+    <td>
+      ${!c.is_approved
+        ?`<button class="btn btn-green btn-sm" onclick="approveClient('${c.id}')">Approve</button>`
+        :`<button class="btn btn-red btn-sm" onclick="revokeClient('${c.id}')">Revoke</button>`
+      }
+    </td>
+  </tr>`).join('');
+}
+
+function renderReports(mk){
+  const data=getMonthData(mk).filter(c=>['reporting','delivered'].includes(c.status));
+  const tb=document.getElementById('tb-reports');
+  if(!data.length){tb.innerHTML=emptyRow(6,'📊','Belum ada campaign di fase reporting','');return}
+  tb.innerHTML=data.map(c=>`<tr>
+    <td><strong style="color:var(--text)">${esc(c.brand_name)}</strong></td>
+    <td>${esc(c.campaign_name)}</td>
+    <td style="font-size:12px">${fmtDate(c.period_start)} — ${fmtDate(c.period_end)}</td>
+    <td>${badge(c.status)}</td>
+    <td>${c.report_file_url?`<a href="${c.report_file_url}" target="_blank" class="btn btn-ghost btn-sm">⬇ Download</a>`:'<span style="color:var(--text3);font-size:12px">Belum ada</span>'}</td>
+    <td><button class="btn btn-primary btn-sm" onclick="openUpload('${c.id}','${esc(c.campaign_name)}')">${c.report_file_url?'Ganti':'Upload'}</button></td>
+  </tr>`).join('');
+}
+
+// ── EDIT STATUS ──
+function openEdit(id){
+  const c=ALL.find(x=>x.id===id);if(!c)return;
+  document.getElementById('edit-id').value=c.id;
+  document.getElementById('edit-camp-name').textContent=c.campaign_name;
+  document.getElementById('edit-brand-name').textContent=c.brand_name;
+  document.getElementById('edit-status').value=c.status;
+  document.getElementById('edit-notes').value=c.admin_notes||'';
+  updateProgBar(c.status);
+  openMod('ov-edit');
+}
+
+function updateProgBar(status){
+  const idx=STATUS_ORDER.indexOf(status);
+  const color=STATUS_COLORS[status]||'var(--accent)';
+  document.getElementById('prog-bar').innerHTML=STATUS_ORDER.map((_,i)=>
+    `<div class="prog-step" style="background:${i<=idx?color:'var(--s3)'}"></div>`
+  ).join('');
+}
+
+async function saveStatus(){
+  const id=document.getElementById('edit-id').value;
+  const status=document.getElementById('edit-status').value;
+  const notes=document.getElementById('edit-notes').value.trim();
+  const {error}=await sb.from('campaigns').update({status,admin_notes:notes||null,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){toast('Gagal update.','err');return}
+  toast('Status berhasil diupdate! ✓','ok');
+  closeMod('ov-edit');
+  await loadCamps();
+  renderOverview(CUR_MONTH);
+}
+
+// ── UPLOAD ──
+function openUpload(id,name){
+  document.getElementById('up-id').value=id;
+  document.getElementById('up-name').textContent=name;
+  document.getElementById('file-prev').style.display='none';
+  document.getElementById('up-file').value='';
+  selectedFile=null;
+  openMod('ov-upload');
+}
+
+function onFile(input){
+  const f=input.files[0];if(!f)return;
+  selectedFile=f;
+  const el=document.getElementById('file-prev');
+  el.style.display='block';
+  el.innerHTML=`📎 <strong>${f.name}</strong> <span style="color:var(--text3)">${(f.size/1024/1024).toFixed(2)} MB</span>`;
+}
+
+async function uploadReport(){
+  if(!selectedFile){toast('Pilih file dulu.','err');return}
+  const id=document.getElementById('up-id').value;
+  const btn=document.getElementById('btn-upload');
+  btn.disabled=true;btn.innerHTML='<span class="spin" style="width:14px;height:14px;border-width:2px;margin-right:6px"></span>Uploading...';
+  const ext=selectedFile.name.split('.').pop();
+  const path=`reports/${id}_${Date.now()}.${ext}`;
+  const {error:upErr}=await sb.storage.from('campaign-reports').upload(path,selectedFile,{upsert:true});
+  if(upErr){toast('Upload gagal: '+upErr.message,'err');btn.disabled=false;btn.innerHTML='Upload & Deliver';return}
+  const {data:urlData}=sb.storage.from('campaign-reports').getPublicUrl(path);
+  await sb.from('campaigns').update({report_file_url:urlData.publicUrl,status:'delivered',updated_at:new Date().toISOString()}).eq('id',id);
+  toast('Report diupload & status jadi Delivered! 🎉','ok');
+  closeMod('ov-upload');btn.disabled=false;btn.innerHTML='Upload & Deliver';
+  await loadCamps();
+  renderReports(CUR_MONTH);
+}
+
+// ── CLIENTS ──
+async function approveClient(uid){
+  await sb.from('profiles').update({is_approved:true}).eq('id',uid);
+  toast('Klien berhasil diaktifkan!','ok');await loadClients();
+}
+async function revokeClient(uid){
+  if(!confirm('Yakin mau revoke akses klien ini?'))return;
+  await sb.from('profiles').update({is_approved:false}).eq('id',uid);
+  toast('Akses klien dicabut.','info');await loadClients();
+}
+
+// ── UTILS ──
+function showSec(id,nav){
+  document.querySelectorAll('section[id^="sec-"]').forEach(s=>s.style.display='none');
+  document.getElementById('sec-'+id).style.display='';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(nav)nav.classList.add('active');
+  const titles={overview:'Overview',campaigns:'Semua Campaign',clients:'Manajemen Klien',reports:'Upload Laporan'};
+  document.getElementById('topbar-title').textContent=titles[id]||'';
+  if(id==='overview')renderOverview(CUR_MONTH);
+  if(id==='campaigns')filterCamps();
+  if(id==='clients')renderClients();
+}
+
+function buildTabs(data,elId,cb){
+  const el=document.getElementById(elId);if(!el)return;
+  const ck=curMonth();const months=new Set([ck]);
+  data.forEach(c=>{if(c.period_start)months.add(monthKey(c.period_start))});
+  const sorted=[...months].sort().reverse();
+  el.innerHTML=sorted.map(k=>{
+    const [y,m]=k.split('-');
+    const label=new Date(y,m-1).toLocaleDateString('id-ID',{month:'short',year:'numeric'});
+    return`<button class="mtab${k===ck?' active':''}" data-k="${k}">${label}</button>`;
+  }).join('');
+  el.querySelectorAll('.mtab').forEach(b=>b.addEventListener('click',()=>{
+    el.querySelectorAll('.mtab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');cb(b.dataset.k);
+  }));
+  cb(ck);
+}
+
+function badge(s){const l=STATUS_LABEL;return`<span class="badge b-${s}">${l[s]||s}</span>`}
+function emptyRow(c,i,h,p){return`<tr><td colspan="${c}"><div class="empty"><div class="empty-icon">${i}</div><h3>${h}</h3>${p?`<p>${p}</p>`:''}</div></td></tr>`}
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function monthKey(d){const x=new Date(d);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`}
+function curMonth(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openMod(id){document.getElementById(id).classList.add('open')}
+function closeMod(id){document.getElementById(id).classList.remove('open')}
+function fadeOut(id){const el=document.getElementById(id);el.style.opacity='0';setTimeout(()=>el.remove(),400)}
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;
+  c.appendChild(t);setTimeout(()=>{t.style.animation='slideIn 0.25s ease reverse';setTimeout(()=>t.remove(),250)},3500);
+}
+async function doLogout(){await sb.auth.signOut();location.href='../index.html'}
+document.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))e.target.classList.remove('open')});
+
+init();
+</script>
+</body>
+</html>

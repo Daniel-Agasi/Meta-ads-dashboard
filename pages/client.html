@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard — MetaAds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050a;--surface:#0c0c18;--s2:#111120;--s3:#18182c;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --accent:#5b5bd6;--accent-glow:rgba(91,91,214,0.3);
+  --accent2:#f06292;--green:#34d399;--orange:#fb923c;
+  --text:#f0f0ff;--text2:#8888aa;--text3:#44445a;
+  --r:14px;--r-sm:9px;
+  --s-req:#f59e0b;--s-rev:#3b82f6;--s-set:#8b5cf6;
+  --s-on:#10b981;--s-rep:#fb923c;--s-del:#5b5bd6;
+}
+html,body{min-height:100vh;background:var(--bg);font-family:'Satoshi',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:'Clash Display',sans-serif}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+
+/* page loader */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity 0.4s}
+#loader .logo{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;letter-spacing:-1px}
+#loader .logo span{color:var(--accent)}
+.spin{width:22px;height:22px;border:2px solid var(--s3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* shell */
+.shell{display:flex;min-height:100vh}
+
+/* sidebar */
+.sidebar{
+  width:230px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;
+}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#5b5bd6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 14px rgba(91,91,214,0.4)}
+.sb-wordmark{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.5px}
+.sb-wordmark span{color:var(--accent)}
+.sb-role{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);padding:12px 10px 6px;font-family:'Clash Display',sans-serif;font-weight:600}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;
+  transition:all 0.15s;border:none;background:none;width:100%;text-align:left;
+  text-decoration:none;
+}
+.nav-item:hover{background:var(--s2);color:var(--text)}
+.nav-item.active{background:rgba(91,91,214,0.15);color:var(--accent)}
+.nav-item .ni{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+
+.sb-foot{padding:14px 10px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-weight:700;font-size:13px;color:white;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.sb-uemail{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+
+/* main */
+.main{flex:1;margin-left:230px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Clash Display',sans-serif;font-size:19px;font-weight:700}
+.page-body{flex:1;padding:28px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--r-sm);font-family:'Satoshi',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;border:none;transition:all 0.18s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#5b5bd6,#7c3aed);color:white;box-shadow:0 4px 14px rgba(91,91,214,0.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,91,214,0.5)}
+.btn-ghost{background:var(--s2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--s3);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+
+/* month tabs */
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.mtab{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all 0.15s}
+.mtab:hover{border-color:var(--accent);color:var(--text)}
+.mtab.active{background:var(--accent);border-color:var(--accent);color:white}
+
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.scard.req::before{background:var(--s-req)}.scard.on::before{background:var(--s-on)}.scard.del::before{background:var(--s-del)}
+.scard-val{font-family:'Clash Display',sans-serif;font-size:36px;font-weight:700;color:var(--text);line-height:1}
+.scard-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+
+/* card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.card-title{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead{background:var(--s2)}
+th{padding:11px 16px;text-align:left;font-family:'Clash Display',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:14px 16px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+
+/* status badge */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-requested{background:rgba(245,158,11,0.12);color:var(--s-req)}.b-requested::before{background:var(--s-req)}
+.b-review{background:rgba(59,130,246,0.12);color:var(--s-rev)}.b-review::before{background:var(--s-rev)}
+.b-setup{background:rgba(139,92,246,0.12);color:var(--s-set)}.b-setup::before{background:var(--s-set)}
+.b-ongoing{background:rgba(16,185,129,0.12);color:var(--s-on)}.b-ongoing::before{background:var(--s-on)}
+.b-reporting{background:rgba(251,146,60,0.12);color:var(--s-rep)}.b-reporting::before{background:var(--s-rep)}
+.b-delivered{background:rgba(91,91,214,0.12);color:var(--s-del)}.b-delivered::before{background:var(--s-del)}
+
+/* empty */
+.empty{text-align:center;padding:56px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:14px;opacity:0.4}
+.empty h3{font-family:'Clash Display',sans-serif;font-size:16px;color:var(--text2);margin-bottom:6px}
+.empty p{font-size:13px}
+
+/* form */
+.form-wrap{max-width:680px}
+.fgroup{margin-bottom:18px}
+.flabel{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:0.5px;text-transform:uppercase}
+.flabel .req{color:var(--accent2)}
+.finput,.fselect,.ftextarea{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r-sm);color:var(--text);
+  font-family:'Satoshi',sans-serif;font-size:14px;padding:12px 15px;
+  outline:none;transition:all 0.18s;-webkit-appearance:none;
+}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--accent);background:rgba(91,91,214,0.05);box-shadow:0 0 0 3px var(--accent-glow)}
+.finput::placeholder,.ftextarea::placeholder{color:var(--text3)}
+.ftextarea{resize:vertical;min-height:90px}
+.fhint{font-size:11.5px;color:var(--text3);margin-top:5px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fselect{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238888aa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;cursor:pointer}
+.fselect option{background:var(--s2)}
+
+.err-box{background:rgba(240,98,146,0.1);border:1px solid rgba(240,98,146,0.25);color:#f06292;border-radius:var(--r-sm);padding:11px 14px;font-size:13px;display:none;margin-bottom:16px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;transform:translateY(16px);transition:transform 0.2s;box-shadow:0 32px 64px rgba(0,0,0,0.6)}
+.overlay.open .modal{transform:translateY(0)}
+.modal-head{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700}
+.modal-x{width:30px;height:30px;border-radius:50%;background:var(--s2);border:none;color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.modal-x:hover{background:var(--s3);color:var(--text)}
+.modal-body{padding:0 24px 24px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13.5px}
+.meta-key{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin-bottom:4px}
+.meta-val{color:var(--text);font-weight:500}
+
+/* toast */
+.toasts{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--s3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:11px 15px;font-size:13.5px;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;min-width:260px;animation:slideIn 0.25s ease}
+.toast.ok{border-left:3px solid var(--green)}.toast.err{border-left:3px solid var(--accent2)}.toast.info{border-left:3px solid var(--accent)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.stats{grid-template-columns:1fr 1fr}.frow{grid-template-columns:1fr}.page-body{padding:18px 14px}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="logo">Meta<span>Ads</span></div><div class="spin"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-icon">⚡</div>
+      <div><div class="sb-wordmark">Meta<span>Ads</span></div><div class="sb-role">Client Portal</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-section">Menu</div>
+      <button class="nav-item active" id="nav-campaigns" onclick="showSec('campaigns',this)"><span class="ni">📋</span>Campaign Saya</button>
+      <button class="nav-item" id="nav-request" onclick="showSec('request',this)"><span class="ni">✦</span>Request Baru</button>
+      <div class="nav-section">Laporan</div>
+      <button class="nav-item" id="nav-reports" onclick="showSec('reports',this)"><span class="ni">📊</span>Reporting</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">U</div>
+        <div><div class="sb-uname" id="sb-name">—</div><div class="sb-uemail" id="sb-email">—</div></div>
+      </div>
+      <button class="nav-item" onclick="doLogout()"><span class="ni">↩</span>Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Campaign Saya</div>
+      <button class="btn btn-primary btn-sm" onclick="showSec('request',document.getElementById('nav-request'))">+ Request Campaign</button>
+    </header>
+
+    <main class="page-body">
+
+      <!-- campaigns -->
+      <section id="sec-campaigns">
+        <div class="mtabs" id="mt-campaigns"></div>
+        <div class="stats">
+          <div class="scard req"><div class="scard-val" id="st-req">0</div><div class="scard-label">In Progress</div></div>
+          <div class="scard on"><div class="scard-val" id="st-on">0</div><div class="scard-label">On Going</div></div>
+          <div class="scard del"><div class="scard-val" id="st-del">0</div><div class="scard-label">Delivered</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Semua Campaign</div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Brand</th><th>Campaign</th><th>Tipe</th><th>Periode</th><th>Status</th><th></th></tr></thead>
+            <tbody id="tb-campaigns"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- request form -->
+      <section id="sec-request" style="display:none">
+        <div class="card form-wrap">
+          <div class="card-head"><div class="card-title">Request Campaign Baru</div></div>
+          <div style="padding:22px 22px 26px">
+            <div class="err-box" id="form-err"></div>
+            <div class="fgroup">
+              <label class="flabel">Nama Requestor <span class="req">*</span></label>
+              <input class="finput" id="f-req" placeholder="Nama kamu"/>
+            </div>
+            <div class="frow">
+              <div class="fgroup">
+                <label class="flabel">Brand <span class="req">*</span></label>
+                <input class="finput" id="f-brand" placeholder="Nama brand"/>
+              </div>
+              <div class="fgroup">
+                <label class="flabel">Nama Campaign <span class="req">*</span></label>
+                <input class="finput" id="f-camp" placeholder="Promo Lebaran 2025"/>
+              </div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel">Tipe Creative <span class="req">*</span></label>
+              <select class="fselect" id="f-type" onchange="toggleCreative()">
+                <option value="">Pilih tipe creative...</option>
+                <option value="existing_ig">Existing Content Instagram</option>
+                <option value="static">Shadowing — Static</option>
+                <option value="carousel">Shadowing — Carousel</option>
+                <option value="video">Shadowing — Video</option>
+              </select>
+            </div>
+            <div class="fgroup" id="fi-ig" style="display:none">
+              <label class="flabel">Link Post Instagram <span class="req">*</span></label>
+              <input class="finput" id="f-ig" placeholder="https://www.instagram.com/p/..."/>
+              <div class="fhint">Paste link post IG yang mau di-boost</div>
+            </div>
+            <div class="fgroup" id="fi-drive" style="display:none">
+              <label class="flabel">Link Google Drive Creative <span class="req">*</span></label>
+              <input class="finput" id="f-drive" placeholder="https://drive.google.com/..."/>
+              <div class="fhint">Pastiin sharing sudah di-set "Anyone with the link can view"</div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel">Target Audience <span class="req">*</span></label>
+              <textarea class="ftextarea" id="f-audience" placeholder="Contoh: Perempuan 25–35 tahun, domisili Surabaya, interest fashion & lifestyle, income middle-up..."></textarea>
+            </div>
+            <div class="frow">
+              <div class="fgroup"><label class="flabel">Periode Mulai <span class="req">*</span></label><input class="finput" type="date" id="f-start"/></div>
+              <div class="fgroup"><label class="flabel">Periode Selesai <span class="req">*</span></label><input class="finput" type="date" id="f-end"/></div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel">Catatan Tambahan</label>
+              <textarea class="ftextarea" id="f-notes" style="min-height:72px" placeholder="Ada request khusus? Tulis di sini..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+              <button class="btn btn-ghost" onclick="showSec('campaigns',document.getElementById('nav-campaigns'))">Batal</button>
+              <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">Kirim Request ✦</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- reports -->
+      <section id="sec-reports" style="display:none">
+        <div class="mtabs" id="mt-reports"></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Laporan Campaign</div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Brand</th><th>Campaign</th><th>Periode</th><th>Status</th><th>Download</th><th>Catatan Admin</th></tr></thead>
+            <tbody id="tb-reports"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="ov-detail">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Detail Campaign</div>
+      <button class="modal-x" onclick="closeMod('ov-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="mod-detail-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ── CONFIG ──
+const SUPA_URL = 'https://asdjofyqmizrrintjwdz.supabase.co';
+const SUPA_KEY = 'sb_publishable_dgvHgVJAby0TnshykhXO1Q_NxsCllBO';
+// ────────────
+const {createClient}=supabase;
+const sb=createClient(SUPA_URL,SUPA_KEY);
+
+let ME, PROFILE, ALL=[];
+let ACTIVE_MONTH_C='', ACTIVE_MONTH_R='';
+
+const STATUS_LABEL={requested:'Requested',review:'In Review',setup:'Setup di Meta',ongoing:'On Going',reporting:'Reporting Phase',delivered:'Delivered'};
+const CREATIVE_LABEL={existing_ig:'Existing IG',static:'Static',carousel:'Carousel',video:'Video'};
+
+// ── INIT ──
+async function init(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){location.href='../index.html';return}
+  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(!p||!p.is_approved){await sb.auth.signOut();location.href='../index.html';return}
+  ME=user;PROFILE=p;
+  document.getElementById('sb-av').textContent=(p.full_name||'U')[0].toUpperCase();
+  document.getElementById('sb-name').textContent=p.full_name||'User';
+  document.getElementById('sb-email').textContent=p.email||'';
+  document.getElementById('f-req').value=p.full_name||'';
+  document.getElementById('f-brand').value=p.brand_name||'';
+  await loadAll();
+  fadeOut('loader');
+}
+
+async function loadAll(){
+  const {data}=await sb.from('campaigns').select('*').eq('client_id',ME.id).order('created_at',{ascending:false});
+  ALL=data||[];
+  buildTabs(ALL,'mt-campaigns',k=>{ACTIVE_MONTH_C=k;renderCampaigns(k)});
+  buildTabs(ALL,'mt-reports',k=>{ACTIVE_MONTH_R=k;renderReports(k)});
+}
+
+// ── RENDER ──
+function renderCampaigns(mk){
+  const list=filterMonth(ALL,mk);
+  document.getElementById('st-req').textContent=list.filter(c=>['requested','review','setup'].includes(c.status)).length;
+  document.getElementById('st-on').textContent=list.filter(c=>c.status==='ongoing').length;
+  document.getElementById('st-del').textContent=list.filter(c=>c.status==='delivered').length;
+  const tb=document.getElementById('tb-campaigns');
+  if(!list.length){tb.innerHTML=emptyRow(6,'📭','Belum ada campaign','Request campaign pertama kamu!');return}
+  tb.innerHTML=list.map(c=>`<tr>
+    <td><strong style="color:var(--text)">${esc(c.brand_name)}</strong></td>
+    <td>${esc(c.campaign_name)}</td>
+    <td><span style="font-size:12px;background:var(--s2);padding:3px 8px;border-radius:6px;color:var(--text2)">${CREATIVE_LABEL[c.creative_type]||c.creative_type}</span></td>
+    <td style="font-size:12.5px">${fmtDate(c.period_start)} — ${fmtDate(c.period_end)}</td>
+    <td>${badge(c.status)}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="showDetail('${c.id}')">Detail →</button></td>
+  </tr>`).join('');
+}
+
+function renderReports(mk){
+  const list=filterMonth(ALL,mk).filter(c=>['reporting','delivered'].includes(c.status));
+  const tb=document.getElementById('tb-reports');
+  if(!list.length){tb.innerHTML=emptyRow(6,'📊','Belum ada laporan','Laporan muncul setelah campaign selesai');return}
+  tb.innerHTML=list.map(c=>`<tr>
+    <td><strong style="color:var(--text)">${esc(c.brand_name)}</strong></td>
+    <td>${esc(c.campaign_name)}</td>
+    <td style="font-size:12.5px">${fmtDate(c.period_start)} — ${fmtDate(c.period_end)}</td>
+    <td>${badge(c.status)}</td>
+    <td>${c.report_file_url?`<a href="${c.report_file_url}" target="_blank" class="btn btn-ghost btn-sm">⬇ Download</a>`:'<span style="color:var(--text3);font-size:12px">Belum tersedia</span>'}</td>
+    <td style="font-size:12.5px;color:var(--text2)">${c.admin_notes||'—'}</td>
+  </tr>`).join('');
+}
+
+// ── FORM ──
+function toggleCreative(){
+  const t=document.getElementById('f-type').value;
+  document.getElementById('fi-ig').style.display=t==='existing_ig'?'block':'none';
+  document.getElementById('fi-drive').style.display=['static','carousel','video'].includes(t)?'block':'none';
+}
+
+async function submitForm(){
+  const req=v('f-req'),brand=v('f-brand'),camp=v('f-camp'),type=v('f-type'),ig=v('f-ig'),drive=v('f-drive'),aud=v('f-audience'),start=v('f-start'),end=v('f-end'),notes=v('f-notes');
+  const err=document.getElementById('form-err');err.style.display='none';
+  if(!req||!brand||!camp||!type||!aud||!start||!end){err.textContent='Semua field wajib (*) harus diisi.';err.style.display='block';return}
+  if(type==='existing_ig'&&!ig){err.textContent='Link Instagram wajib diisi.';err.style.display='block';return}
+  if(['static','carousel','video'].includes(type)&&!drive){err.textContent='Link Drive wajib diisi.';err.style.display='block';return}
+
+  const btn=document.getElementById('btn-submit');
+  btn.disabled=true;btn.innerHTML='<span class="spin" style="width:14px;height:14px;border-width:2px;margin-right:6px"></span>Mengirim...';
+
+  const {error}=await sb.from('campaigns').insert({
+    client_id:ME.id,requestor_name:req,brand_name:brand,campaign_name:camp,
+    creative_type:type,ig_link:ig||null,drive_link:drive||null,
+    target_audience:aud,period_start:start,period_end:end,notes:notes||null,status:'requested'
+  });
+
+  btn.disabled=false;btn.innerHTML='Kirim Request ✦';
+  if(error){err.textContent='Gagal kirim, coba lagi.';err.style.display='block';return}
+
+  toast('Request berhasil dikirim! 🎉','ok');
+  await loadAll();
+  showSec('campaigns',document.getElementById('nav-campaigns'));
+  document.getElementById('f-camp').value='';
+  document.getElementById('f-type').value='';
+  document.getElementById('f-ig').value='';
+  document.getElementById('f-drive').value='';
+  document.getElementById('f-audience').value='';
+  document.getElementById('f-start').value='';
+  document.getElementById('f-end').value='';
+  document.getElementById('f-notes').value='';
+  toggleCreative();
+}
+
+// ── DETAIL ──
+function showDetail(id){
+  const c=ALL.find(x=>x.id===id);if(!c)return;
+  const link=c.creative_type==='existing_ig'
+    ?(c.ig_link?`<a href="${c.ig_link}" target="_blank" class="btn btn-ghost btn-sm">Lihat Post IG →</a>`:'—')
+    :(c.drive_link?`<a href="${c.drive_link}" target="_blank" class="btn btn-ghost btn-sm">Buka Google Drive →</a>`:'—');
+  document.getElementById('mod-detail-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+      <div>
+        <div style="font-size:18px;font-family:'Clash Display',sans-serif;font-weight:700;color:var(--text)">${esc(c.campaign_name)}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:3px">${esc(c.brand_name)}</div>
+      </div>${badge(c.status)}
+    </div>
+    <div class="divider"></div>
+    <div class="meta-row">
+      <div><div class="meta-key">Requestor</div><div class="meta-val">${esc(c.requestor_name)}</div></div>
+      <div><div class="meta-key">Tipe Creative</div><div class="meta-val">${CREATIVE_LABEL[c.creative_type]||c.creative_type}</div></div>
+      <div><div class="meta-key">Periode</div><div class="meta-val">${fmtDate(c.period_start)} — ${fmtDate(c.period_end)}</div></div>
+      <div><div class="meta-key">Di-request</div><div class="meta-val">${fmtDate(c.created_at)}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:14px"><div class="meta-key" style="margin-bottom:8px">Link Creative</div>${link}</div>
+    <div style="margin-bottom:14px"><div class="meta-key" style="margin-bottom:6px">Target Audience</div><div style="font-size:13.5px;color:var(--text2);line-height:1.65">${esc(c.target_audience)}</div></div>
+    ${c.notes?`<div style="margin-bottom:14px"><div class="meta-key" style="margin-bottom:6px">Catatan</div><div style="font-size:13.5px;color:var(--text2)">${esc(c.notes)}</div></div>`:''}
+    ${c.admin_notes?`<div style="background:rgba(91,91,214,0.08);border:1px solid rgba(91,91,214,0.2);border-radius:var(--r-sm);padding:12px 14px;margin-top:4px"><div class="meta-key" style="margin-bottom:4px">Catatan Admin</div><div style="font-size:13.5px;color:var(--text2)">${esc(c.admin_notes)}</div></div>`:''}
+    ${c.report_file_url?`<div style="margin-top:16px"><a href="${c.report_file_url}" target="_blank" class="btn btn-primary">⬇ Download Report</a></div>`:''}
+  `;
+  openMod('ov-detail');
+}
+
+// ── UTILS ──
+function showSec(id,nav){
+  document.querySelectorAll('section[id^="sec-"]').forEach(s=>s.style.display='none');
+  document.getElementById('sec-'+id).style.display='';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(nav)nav.classList.add('active');
+  const titles={campaigns:'Campaign Saya',request:'Request Campaign Baru',reports:'Reporting'};
+  document.getElementById('topbar-title').textContent=titles[id]||'';
+  if(id==='campaigns')renderCampaigns(ACTIVE_MONTH_C);
+  if(id==='reports')renderReports(ACTIVE_MONTH_R);
+}
+
+function buildTabs(data,elId,cb){
+  const el=document.getElementById(elId);if(!el)return;
+  const ck=curMonth();const months=new Set([ck]);
+  data.forEach(c=>{if(c.period_start)months.add(monthKey(c.period_start))});
+  const sorted=[...months].sort().reverse();
+  el.innerHTML=sorted.map(k=>{
+    const [y,m]=k.split('-');
+    const label=new Date(y,m-1).toLocaleDateString('id-ID',{month:'short',year:'numeric'});
+    return `<button class="mtab${k===ck?' active':''}" data-k="${k}">${label}</button>`;
+  }).join('');
+  el.querySelectorAll('.mtab').forEach(b=>b.addEventListener('click',()=>{
+    el.querySelectorAll('.mtab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');cb(b.dataset.k);
+  }));
+  cb(ck);
+}
+
+function filterMonth(data,mk){
+  const [y,m]=mk.split('-').map(Number);
+  return data.filter(c=>{
+    if(!c.period_start)return false;
+    const d=new Date(c.period_start);
+    return d.getFullYear()===y&&d.getMonth()+1===m;
+  });
+}
+
+function badge(s){
+  const l={requested:'Requested',review:'In Review',setup:'Setup di Meta',ongoing:'On Going',reporting:'Reporting Phase',delivered:'Delivered'};
+  return `<span class="badge b-${s}">${l[s]||s}</span>`;
+}
+
+function emptyRow(cols,icon,h,p){
+  return `<tr><td colspan="${cols}"><div class="empty"><div class="empty-icon">${icon}</div><h3>${h}</h3><p>${p}</p></div></td></tr>`;
+}
+
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function monthKey(d){const x=new Date(d);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`}
+function curMonth(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function v(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openMod(id){document.getElementById(id).classList.add('open')}
+function closeMod(id){document.getElementById(id).classList.remove('open')}
+function fadeOut(id){const el=document.getElementById(id);el.style.opacity='0';setTimeout(()=>el.remove(),400)}
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;
+  c.appendChild(t);setTimeout(()=>{t.style.animation='slideIn 0.25s ease reverse';setTimeout(()=>t.remove(),250)},3500);
+}
+async function doLogout(){await sb.auth.signOut();location.href='../index.html'}
+
+document.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))e.target.classList.remove('open')});
+
+init();
+</script>
+</body>
+</html>
